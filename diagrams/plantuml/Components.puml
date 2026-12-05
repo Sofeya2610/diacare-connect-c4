@@ -1,0 +1,186 @@
+@startuml
+set separator none
+title Сервер DiaCare: компоненти
+
+top to bottom direction
+skinparam ranksep 60
+skinparam nodesep 30
+
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+}
+
+hide stereotype
+
+skinparam rectangle<<OverpassAPI>> {
+  BackgroundColor #8b8b8b
+  FontColor #ffffff
+  BorderColor #616161
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect.СерверDiaCare.АдаптерOverpassAPI>> {
+  BackgroundColor #b7d6f4
+  FontColor #000000
+  BorderColor #8095aa
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect.СерверDiaCare.Адаптерсервісусповіщень>> {
+  BackgroundColor #b7d6f4
+  FontColor #000000
+  BorderColor #8095aa
+  shadowing false
+}
+skinparam database<<DiaCareConnect.Базаданихdiacare_connect>> {
+  BackgroundColor #438dd5
+  FontColor #ffffff
+  BorderColor #2e6295
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect.Вебзастосунок>> {
+  BackgroundColor #438dd5
+  FontColor #ffffff
+  BorderColor #2e6295
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect.СерверDiaCare.Керуваннямежами>> {
+  BackgroundColor #b7d6f4
+  FontColor #000000
+  BorderColor #8095aa
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect.СерверDiaCare.Керуваннясповіщеннями>> {
+  BackgroundColor #b7d6f4
+  FontColor #000000
+  BorderColor #8095aa
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect.СерверDiaCare.Керуваннящоденником>> {
+  BackgroundColor #b7d6f4
+  FontColor #000000
+  BorderColor #8095aa
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect.СерверDiaCare.Контролермеж>> {
+  BackgroundColor #b7d6f4
+  FontColor #000000
+  BorderColor #8095aa
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect.СерверDiaCare.Контролерпошукуаптек>> {
+  BackgroundColor #b7d6f4
+  FontColor #000000
+  BorderColor #8095aa
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect.СерверDiaCare.Контролерщоденника>> {
+  BackgroundColor #b7d6f4
+  FontColor #000000
+  BorderColor #8095aa
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect.СерверDiaCare.РепозиторіїMySQL>> {
+  BackgroundColor #b7d6f4
+  FontColor #000000
+  BorderColor #8095aa
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect.СерверDiaCare.Сервіскритичності>> {
+  BackgroundColor #b7d6f4
+  FontColor #000000
+  BorderColor #8095aa
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect.СерверDiaCare.Сервіспошукуаптек>> {
+  BackgroundColor #b7d6f4
+  FontColor #000000
+  BorderColor #8095aa
+  shadowing false
+}
+skinparam rectangle<<Сервіссповіщень>> {
+  BackgroundColor #8b8b8b
+  FontColor #ffffff
+  BorderColor #616161
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect.СерверDiaCare.Фільтравтентифікації>> {
+  BackgroundColor #b7d6f4
+  FontColor #000000
+  BorderColor #8095aa
+  shadowing false
+}
+skinparam queue<<DiaCareConnect.Чергаповторногонадсилання>> {
+  BackgroundColor #438dd5
+  FontColor #ffffff
+  BorderColor #2e6295
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect.СерверDiaCare>> {
+  BorderColor #2e6295
+  FontColor #2e6295
+  shadowing false
+}
+
+rectangle "==Overpass API\n<size:10>[Software System]</size>\n\nВідкритий геосервіс OpenStreetMap: повертає перелік аптек у заданому радіусі (ES-01)" <<OverpassAPI>> as OverpassAPI
+rectangle "==Сервіс сповіщень\n<size:10>[Software System]</size>\n\nЗовнішній SMTP / SMS-шлюз: доставляє alert одержувачам (ES-02)" <<Сервіссповіщень>> as Сервіссповіщень
+rectangle "==Веб-застосунок\n<size:10>[Container: TypeScript, React (SPA)]</size>\n\nФорми, звіти, межі діапазону, довідники, карта аптек; застереження QR-09 на екранах зі звітом" <<DiaCareConnect.Вебзастосунок>> as DiaCareConnect.Вебзастосунок
+database "==База даних diacare_connect\n<size:10>[Container: MySQL 8]</size>\n\nСхема ЛР № 4: 13 таблиць (Користувач, Пацієнт, Лікар, ЗаписПоказника, Сповіщення та ін.)" <<DiaCareConnect.Базаданихdiacare_connect>> as DiaCareConnect.Базаданихdiacare_connect
+queue "==Черга повторного надсилання\n<size:10>[Container: RabbitMQ 3]</size>\n\nНедоставлені alert-сповіщення, які очікують повторної спроби" <<DiaCareConnect.Чергаповторногонадсилання>> as DiaCareConnect.Чергаповторногонадсилання
+
+rectangle "Сервер DiaCare\n<size:10>[Container: Node.js 22, NestJS (TypeScript), модульний моноліт]</size>" <<DiaCareConnect.СерверDiaCare>> {
+  rectangle "Шар застосунку й домену" <<group1>> as group1 {
+    skinparam RectangleBorderColor<<group1>> #cccccc
+    skinparam RectangleFontColor<<group1>> #cccccc
+    skinparam RectangleBorderStyle<<group1>> dashed
+
+    rectangle "==Керування щоденником\n<size:10>[Component: NestJS Provider]</size>\n\nКоординує внесення показника й виклик перевірки критичності (UC-02)" <<DiaCareConnect.СерверDiaCare.Керуваннящоденником>> as DiaCareConnect.СерверDiaCare.Керуваннящоденником
+    rectangle "==Сервіс критичності\n<size:10>[Component: NestJS Provider]</size>\n\nКласифікує показник за діючими межами; для критичного ініціює alert (UC-04)" <<DiaCareConnect.СерверDiaCare.Сервіскритичності>> as DiaCareConnect.СерверDiaCare.Сервіскритичності
+    rectangle "==Керування сповіщеннями\n<size:10>[Component: NestJS Provider]</size>\n\nВизначає одержувачів, створює сповіщення й доставки, реєструє статуси (UC-05)" <<DiaCareConnect.СерверDiaCare.Керуваннясповіщеннями>> as DiaCareConnect.СерверDiaCare.Керуваннясповіщеннями
+    rectangle "==Керування межами\n<size:10>[Component: NestJS Provider]</size>\n\nПеревіряє й зберігає межі діапазону пацієнта (UC-11)" <<DiaCareConnect.СерверDiaCare.Керуваннямежами>> as DiaCareConnect.СерверDiaCare.Керуваннямежами
+    rectangle "==Сервіс пошуку аптек\n<size:10>[Component: NestJS Provider]</size>\n\nВідбирає аптеки за наявністю медикаменту (UC-12)" <<DiaCareConnect.СерверDiaCare.Сервіспошукуаптек>> as DiaCareConnect.СерверDiaCare.Сервіспошукуаптек
+  }
+
+  rectangle "Шар представлення" <<group2>> as group2 {
+    skinparam RectangleBorderColor<<group2>> #cccccc
+    skinparam RectangleFontColor<<group2>> #cccccc
+    skinparam RectangleBorderStyle<<group2>> dashed
+
+    rectangle "==Фільтр автентифікації\n<size:10>[Component: NestJS Guard, JWT]</size>\n\nПеревіряє токен, роль і чинність облікового запису (UC-01; QR-03, QR-04)" <<DiaCareConnect.СерверDiaCare.Фільтравтентифікації>> as DiaCareConnect.СерверDiaCare.Фільтравтентифікації
+    rectangle "==Контролер щоденника\n<size:10>[Component: NestJS Controller (REST)]</size>\n\nПриймає запит на внесення показника (UC-02)" <<DiaCareConnect.СерверDiaCare.Контролерщоденника>> as DiaCareConnect.СерверDiaCare.Контролерщоденника
+    rectangle "==Контролер меж\n<size:10>[Component: NestJS Controller (REST)]</size>\n\nПриймає запит на встановлення меж (UC-11)" <<DiaCareConnect.СерверDiaCare.Контролермеж>> as DiaCareConnect.СерверDiaCare.Контролермеж
+    rectangle "==Контролер пошуку аптек\n<size:10>[Component: NestJS Controller (REST)]</size>\n\nПриймає параметри пошуку аптек (UC-12)" <<DiaCareConnect.СерверDiaCare.Контролерпошукуаптек>> as DiaCareConnect.СерверDiaCare.Контролерпошукуаптек
+  }
+
+  rectangle "Шар інфраструктури" <<group3>> as group3 {
+    skinparam RectangleBorderColor<<group3>> #cccccc
+    skinparam RectangleFontColor<<group3>> #cccccc
+    skinparam RectangleBorderStyle<<group3>> dashed
+
+    rectangle "==Репозиторії MySQL\n<size:10>[Component: TypeORM]</size>\n\nРеалізують ІРепозиторійПацієнтів, Щоденника, Сповіщень, Лікарів (патерн Repository)" <<DiaCareConnect.СерверDiaCare.РепозиторіїMySQL>> as DiaCareConnect.СерверDiaCare.РепозиторіїMySQL
+    rectangle "==Адаптер сервісу сповіщень\n<size:10>[Component: TypeScript, SMTP/HTTP-клієнт, amqplib]</size>\n\nРеалізує ІСповіщення: надсилає alert, повертає статуси, ставить у чергу (патерн Adapter)" <<DiaCareConnect.СерверDiaCare.Адаптерсервісусповіщень>> as DiaCareConnect.СерверDiaCare.Адаптерсервісусповіщень
+    rectangle "==Адаптер Overpass API\n<size:10>[Component: TypeScript, HTTP-клієнт]</size>\n\nФормує запит Overpass QL і розбирає відповідь" <<DiaCareConnect.СерверDiaCare.АдаптерOverpassAPI>> as DiaCareConnect.СерверDiaCare.АдаптерOverpassAPI
+  }
+
+}
+
+DiaCareConnect.Вебзастосунок .[#707070,thickness=2].> DiaCareConnect.СерверDiaCare.Фільтравтентифікації : "<color:#707070>Надсилає запити з токеном доступу\n<color:#707070><size:8>[JSON/HTTPS]</size>"
+DiaCareConnect.СерверDiaCare.Фільтравтентифікації .[#707070,thickness=2].> DiaCareConnect.СерверDiaCare.Контролерщоденника : "<color:#707070>Передає запит пацієнта"
+DiaCareConnect.СерверDiaCare.Фільтравтентифікації .[#707070,thickness=2].> DiaCareConnect.СерверDiaCare.Контролермеж : "<color:#707070>Передає запит лікаря"
+DiaCareConnect.СерверDiaCare.Фільтравтентифікації .[#707070,thickness=2].> DiaCareConnect.СерверDiaCare.Контролерпошукуаптек : "<color:#707070>Передає запит пацієнта"
+DiaCareConnect.СерверDiaCare.Контролерщоденника .[#707070,thickness=2].> DiaCareConnect.СерверDiaCare.Керуваннящоденником : "<color:#707070>Передає дані показника"
+DiaCareConnect.СерверDiaCare.Контролермеж .[#707070,thickness=2].> DiaCareConnect.СерверDiaCare.Керуваннямежами : "<color:#707070>Передає нові межі"
+DiaCareConnect.СерверDiaCare.Контролерпошукуаптек .[#707070,thickness=2].> DiaCareConnect.СерверDiaCare.Сервіспошукуаптек : "<color:#707070>Передає параметри пошуку"
+DiaCareConnect.СерверDiaCare.Керуваннящоденником .[#707070,thickness=2].> DiaCareConnect.СерверDiaCare.Сервіскритичності : "<color:#707070>Викликає перевірку критичності (include UC-04)"
+DiaCareConnect.СерверDiaCare.Сервіскритичності .[#707070,thickness=2].> DiaCareConnect.СерверDiaCare.Керуваннясповіщеннями : "<color:#707070>Ініціює alert для критичного значення (extend UC-05)"
+DiaCareConnect.СерверDiaCare.Керуваннящоденником .[#707070,thickness=2].> DiaCareConnect.СерверDiaCare.РепозиторіїMySQL : "<color:#707070>Читає пацієнта, зберігає запис"
+DiaCareConnect.СерверDiaCare.Керуваннямежами .[#707070,thickness=2].> DiaCareConnect.СерверDiaCare.РепозиторіїMySQL : "<color:#707070>Перевіряє прикріплення, зберігає межі"
+DiaCareConnect.СерверDiaCare.Керуваннясповіщеннями .[#707070,thickness=2].> DiaCareConnect.СерверDiaCare.РепозиторіїMySQL : "<color:#707070>Зберігає сповіщення й статуси"
+DiaCareConnect.СерверDiaCare.Керуваннясповіщеннями .[#707070,thickness=2].> DiaCareConnect.СерверDiaCare.Адаптерсервісусповіщень : "<color:#707070>Передає доставки на відправлення"
+DiaCareConnect.СерверDiaCare.Сервіспошукуаптек .[#707070,thickness=2].> DiaCareConnect.СерверDiaCare.АдаптерOverpassAPI : "<color:#707070>Передає запит пошуку"
+DiaCareConnect.СерверDiaCare.РепозиторіїMySQL .[#707070,thickness=2].> DiaCareConnect.Базаданихdiacare_connect : "<color:#707070>Читає й записує дані\n<color:#707070><size:8>[SQL/TCP (TLS)]</size>"
+DiaCareConnect.СерверDiaCare.Адаптерсервісусповіщень .[#707070,thickness=2].> Сервіссповіщень : "<color:#707070>Передає alert для доставки\n<color:#707070><size:8>[SMTP / HTTPS]</size>"
+DiaCareConnect.СерверDiaCare.Адаптерсервісусповіщень .[dotted,#707070,thickness=2].> DiaCareConnect.Чергаповторногонадсилання : "<color:#707070>Ставить недоставлене в чергу\n<color:#707070><size:8>[AMQP]</size>"
+DiaCareConnect.СерверDiaCare.АдаптерOverpassAPI .[#707070,thickness=2].> OverpassAPI : "<color:#707070>Запитує аптеки\n<color:#707070><size:8>[HTTPS (Overpass QL)]</size>"
+@enduml

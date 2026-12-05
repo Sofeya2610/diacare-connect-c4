@@ -1,0 +1,112 @@
+@startuml
+set separator none
+title DiaCare Connect: розгортання, середовище Production
+
+left to right direction
+skinparam ranksep 60
+skinparam nodesep 30
+
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+}
+
+hide stereotype
+
+skinparam database<<Production.Сервернаінфраструктура.Сервербазиданих.СКБД.Базаданихdiacare_connect_1>> {
+  BackgroundColor #438dd5
+  FontColor #ffffff
+  BorderColor #2e6295
+  shadowing false
+}
+skinparam rectangle<<Production.Пристрійкористувача.Вебзастосунок_1>> {
+  BackgroundColor #438dd5
+  FontColor #ffffff
+  BorderColor #2e6295
+  shadowing false
+}
+skinparam rectangle<<Production.Сервернаінфраструктура.Серверзастосунків.Зворотнийпроксі>> {
+  BackgroundColor #e5e5e5
+  FontColor #000000
+  BorderColor #a0a0a0
+  shadowing false
+}
+skinparam rectangle<<Production.Сервернаінфраструктура.Серверзастосунків.Обробникповторногонадсилання_1>> {
+  BackgroundColor #438dd5
+  FontColor #ffffff
+  BorderColor #2e6295
+  shadowing false
+}
+skinparam rectangle<<Production.Пристрійкористувача>> {
+  BackgroundColor #ffffff
+  FontColor #000000
+  BorderColor #888888
+  shadowing false
+}
+skinparam rectangle<<Production.Сервернаінфраструктура.Сервербазиданих.СКБД>> {
+  BackgroundColor #ffffff
+  FontColor #000000
+  BorderColor #888888
+  shadowing false
+}
+skinparam rectangle<<Production.Сервернаінфраструктура.Серверзастосунків.СерверDiaCare_1>> {
+  BackgroundColor #438dd5
+  FontColor #ffffff
+  BorderColor #2e6295
+  shadowing false
+}
+skinparam rectangle<<Production.Сервернаінфраструктура.Сервербазиданих>> {
+  BackgroundColor #ffffff
+  FontColor #000000
+  BorderColor #888888
+  shadowing false
+}
+skinparam rectangle<<Production.Сервернаінфраструктура.Серверзастосунків>> {
+  BackgroundColor #ffffff
+  FontColor #000000
+  BorderColor #888888
+  shadowing false
+}
+skinparam rectangle<<Production.Сервернаінфраструктура>> {
+  BackgroundColor #ffffff
+  FontColor #000000
+  BorderColor #888888
+  shadowing false
+}
+skinparam queue<<Production.Сервернаінфраструктура.Серверзастосунків.Чергаповторногонадсилання_1>> {
+  BackgroundColor #438dd5
+  FontColor #ffffff
+  BorderColor #2e6295
+  shadowing false
+}
+
+rectangle "Пристрій користувача\n<size:10>[Deployment Node: ПК або смартфон, веб-браузер]</size>" <<Production.Пристрійкористувача>> as Production.Пристрійкористувача {
+  rectangle "==Веб-застосунок\n<size:10>[Container: TypeScript, React (SPA)]</size>\n\nФорми, звіти, межі діапазону, довідники, карта аптек; застереження QR-09 на екранах зі звітом" <<Production.Пристрійкористувача.Вебзастосунок_1>> as Production.Пристрійкористувача.Вебзастосунок_1
+}
+
+rectangle "Серверна інфраструктура\n<size:10>[Deployment Node: Сервери з розташуванням згідно з вимогами CON-02]</size>" <<Production.Сервернаінфраструктура>> as Production.Сервернаінфраструктура {
+  rectangle "Сервер застосунків\n<size:10>[Deployment Node: Ubuntu Server 24.04 LTS, Docker Engine]</size>" <<Production.Сервернаінфраструктура.Серверзастосунків>> as Production.Сервернаінфраструктура.Серверзастосунків {
+    rectangle "==Зворотний проксі\n<size:10>[Infrastructure Node: nginx]</size>\n\nЗавершує TLS, роздає статичні файли SPA, маршрутизує /api" <<Production.Сервернаінфраструктура.Серверзастосунків.Зворотнийпроксі>> as Production.Сервернаінфраструктура.Серверзастосунків.Зворотнийпроксі
+    rectangle "==Сервер DiaCare\n<size:10>[Container: Node.js 22, NestJS (TypeScript), модульний моноліт]</size>\n\nЛогіка прецедентів, автентифікація за роллю, перевірка критичності, розсилання alert, геопошук аптек" <<Production.Сервернаінфраструктура.Серверзастосунків.СерверDiaCare_1>> as Production.Сервернаінфраструктура.Серверзастосунків.СерверDiaCare_1
+    rectangle "==Обробник повторного надсилання\n<size:10>[Container: Node.js 22, NestJS standalone (фоновий процес)]</size>\n\nБере сповіщення з черги, повторно передає їх Сервісу сповіщень, оновлює статус доставки" <<Production.Сервернаінфраструктура.Серверзастосунків.Обробникповторногонадсилання_1>> as Production.Сервернаінфраструктура.Серверзастосунків.Обробникповторногонадсилання_1
+    queue "==Черга повторного надсилання\n<size:10>[Container: RabbitMQ 3]</size>\n\nНедоставлені alert-сповіщення, які очікують повторної спроби" <<Production.Сервернаінфраструктура.Серверзастосунків.Чергаповторногонадсилання_1>> as Production.Сервернаінфраструктура.Серверзастосунків.Чергаповторногонадсилання_1
+  }
+
+  rectangle "Сервер бази даних\n<size:10>[Deployment Node: Ubuntu Server 24.04 LTS]</size>" <<Production.Сервернаінфраструктура.Сервербазиданих>> as Production.Сервернаінфраструктура.Сервербазиданих {
+    rectangle "СКБД\n<size:10>[Deployment Node: MySQL 8 Community Server, шифрування таблиць (at rest)]</size>" <<Production.Сервернаінфраструктура.Сервербазиданих.СКБД>> as Production.Сервернаінфраструктура.Сервербазиданих.СКБД {
+      database "==База даних diacare_connect\n<size:10>[Container: MySQL 8]</size>\n\nСхема ЛР № 4: 13 таблиць (Користувач, Пацієнт, Лікар, ЗаписПоказника, Сповіщення та ін.)" <<Production.Сервернаінфраструктура.Сервербазиданих.СКБД.Базаданихdiacare_connect_1>> as Production.Сервернаінфраструктура.Сервербазиданих.СКБД.Базаданихdiacare_connect_1
+    }
+
+  }
+
+}
+
+Production.Сервернаінфраструктура.Серверзастосунків.СерверDiaCare_1 .[dotted,#707070,thickness=2].> Production.Сервернаінфраструктура.Серверзастосунків.Чергаповторногонадсилання_1 : "<color:#707070>Ставить недоставлене сповіщення в чергу\n<color:#707070><size:8>[AMQP]</size>"
+Production.Сервернаінфраструктура.Серверзастосунків.Обробникповторногонадсилання_1 .[dotted,#707070,thickness=2].> Production.Сервернаінфраструктура.Серверзастосунків.Чергаповторногонадсилання_1 : "<color:#707070>Отримує сповіщення для повторної спроби\n<color:#707070><size:8>[AMQP]</size>"
+Production.Сервернаінфраструктура.Серверзастосунків.СерверDiaCare_1 .[#707070,thickness=2].> Production.Сервернаінфраструктура.Сервербазиданих.СКБД.Базаданихdiacare_connect_1 : "<color:#707070>Читає й записує дані\n<color:#707070><size:8>[SQL/TCP (TLS)]</size>"
+Production.Сервернаінфраструктура.Серверзастосунків.Обробникповторногонадсилання_1 .[#707070,thickness=2].> Production.Сервернаінфраструктура.Сервербазиданих.СКБД.Базаданихdiacare_connect_1 : "<color:#707070>Оновлює статус доставки\n<color:#707070><size:8>[SQL/TCP (TLS)]</size>"
+Production.Пристрійкористувача.Вебзастосунок_1 .[#707070,thickness=2].> Production.Сервернаінфраструктура.Серверзастосунків.Зворотнийпроксі : "<color:#707070>Завантажує SPA й надсилає запити до API\n<color:#707070><size:8>[HTTPS, порт 443]</size>"
+Production.Сервернаінфраструктура.Серверзастосунків.Зворотнийпроксі .[#707070,thickness=2].> Production.Сервернаінфраструктура.Серверзастосунків.СерверDiaCare_1 : "<color:#707070>Передає запити до API\n<color:#707070><size:8>[HTTP, порт 3000]</size>"
+@enduml

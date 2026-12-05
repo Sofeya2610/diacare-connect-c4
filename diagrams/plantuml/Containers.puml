@@ -1,0 +1,109 @@
+@startuml
+set separator none
+title DiaCare Connect: контейнери
+
+top to bottom direction
+skinparam ranksep 60
+skinparam nodesep 30
+
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+}
+
+hide stereotype
+
+skinparam rectangle<<OverpassAPI>> {
+  BackgroundColor #8b8b8b
+  FontColor #ffffff
+  BorderColor #616161
+  shadowing false
+}
+skinparam person<<Адміністраторсистеми>> {
+  BackgroundColor #08427b
+  FontColor #ffffff
+  BorderColor #052e56
+  shadowing false
+}
+skinparam database<<DiaCareConnect.Базаданихdiacare_connect>> {
+  BackgroundColor #438dd5
+  FontColor #ffffff
+  BorderColor #2e6295
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect.Вебзастосунок>> {
+  BackgroundColor #438dd5
+  FontColor #ffffff
+  BorderColor #2e6295
+  shadowing false
+}
+skinparam person<<Лікарендокринолог>> {
+  BackgroundColor #08427b
+  FontColor #ffffff
+  BorderColor #052e56
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect.Обробникповторногонадсилання>> {
+  BackgroundColor #438dd5
+  FontColor #ffffff
+  BorderColor #2e6295
+  shadowing false
+}
+skinparam person<<Пацієнт>> {
+  BackgroundColor #08427b
+  FontColor #ffffff
+  BorderColor #052e56
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect.СерверDiaCare>> {
+  BackgroundColor #438dd5
+  FontColor #ffffff
+  BorderColor #2e6295
+  shadowing false
+}
+skinparam rectangle<<Сервіссповіщень>> {
+  BackgroundColor #8b8b8b
+  FontColor #ffffff
+  BorderColor #616161
+  shadowing false
+}
+skinparam queue<<DiaCareConnect.Чергаповторногонадсилання>> {
+  BackgroundColor #438dd5
+  FontColor #ffffff
+  BorderColor #2e6295
+  shadowing false
+}
+skinparam rectangle<<DiaCareConnect>> {
+  BorderColor #2e6295
+  FontColor #2e6295
+  shadowing false
+}
+
+person "==Пацієнт\n<size:10>[Person]</size>\n\nВеде щоденник самоконтролю, отримує alert про критичні значення глюкози, шукає аптеки" <<Пацієнт>> as Пацієнт
+person "==Лікар-ендокринолог\n<size:10>[Person]</size>\n\nПереглядає дані прикріплених пацієнтів, встановлює межі діапазону, коментує звіти, отримує alert" <<Лікарендокринолог>> as Лікарендокринолог
+person "==Адміністратор системи\n<size:10>[Person]</size>\n\nКерує довідниками системи (типи інсуліну, порогові значення)" <<Адміністраторсистеми>> as Адміністраторсистеми
+rectangle "==Overpass API\n<size:10>[Software System]</size>\n\nВідкритий геосервіс OpenStreetMap: повертає перелік аптек у заданому радіусі (ES-01)" <<OverpassAPI>> as OverpassAPI
+rectangle "==Сервіс сповіщень\n<size:10>[Software System]</size>\n\nЗовнішній SMTP / SMS-шлюз: доставляє alert одержувачам (ES-02)" <<Сервіссповіщень>> as Сервіссповіщень
+
+rectangle "DiaCare Connect\n<size:10>[Software System]</size>" <<DiaCareConnect>> {
+  database "==База даних diacare_connect\n<size:10>[Container: MySQL 8]</size>\n\nСхема ЛР № 4: 13 таблиць (Користувач, Пацієнт, Лікар, ЗаписПоказника, Сповіщення та ін.)" <<DiaCareConnect.Базаданихdiacare_connect>> as DiaCareConnect.Базаданихdiacare_connect
+  queue "==Черга повторного надсилання\n<size:10>[Container: RabbitMQ 3]</size>\n\nНедоставлені alert-сповіщення, які очікують повторної спроби" <<DiaCareConnect.Чергаповторногонадсилання>> as DiaCareConnect.Чергаповторногонадсилання
+  rectangle "==Обробник повторного надсилання\n<size:10>[Container: Node.js 22, NestJS standalone (фоновий процес)]</size>\n\nБере сповіщення з черги, повторно передає їх Сервісу сповіщень, оновлює статус доставки" <<DiaCareConnect.Обробникповторногонадсилання>> as DiaCareConnect.Обробникповторногонадсилання
+  rectangle "==Веб-застосунок\n<size:10>[Container: TypeScript, React (SPA)]</size>\n\nФорми, звіти, межі діапазону, довідники, карта аптек; застереження QR-09 на екранах зі звітом" <<DiaCareConnect.Вебзастосунок>> as DiaCareConnect.Вебзастосунок
+  rectangle "==Сервер DiaCare\n<size:10>[Container: Node.js 22, NestJS (TypeScript), модульний моноліт]</size>\n\nЛогіка прецедентів, автентифікація за роллю, перевірка критичності, розсилання alert, геопошук аптек" <<DiaCareConnect.СерверDiaCare>> as DiaCareConnect.СерверDiaCare
+}
+
+Пацієнт .[#707070,thickness=2].> DiaCareConnect.Вебзастосунок : "<color:#707070>Вносить показники, переглядає статистику, шукає аптеки\n<color:#707070><size:8>[HTTPS]</size>"
+Лікарендокринолог .[#707070,thickness=2].> DiaCareConnect.Вебзастосунок : "<color:#707070>Переглядає дані пацієнтів, встановлює межі, коментує звіти\n<color:#707070><size:8>[HTTPS]</size>"
+Адміністраторсистеми .[#707070,thickness=2].> DiaCareConnect.Вебзастосунок : "<color:#707070>Веде довідники системи\n<color:#707070><size:8>[HTTPS]</size>"
+DiaCareConnect.Вебзастосунок .[#707070,thickness=2].> DiaCareConnect.СерверDiaCare : "<color:#707070>Викликає API з токеном доступу\n<color:#707070><size:8>[JSON/HTTPS]</size>"
+DiaCareConnect.СерверDiaCare .[#707070,thickness=2].> DiaCareConnect.Базаданихdiacare_connect : "<color:#707070>Читає й записує дані\n<color:#707070><size:8>[SQL/TCP (TLS)]</size>"
+DiaCareConnect.СерверDiaCare .[#707070,thickness=2].> Сервіссповіщень : "<color:#707070>Передає alert пацієнту, лікарю й довіреній особі\n<color:#707070><size:8>[SMTP / HTTPS]</size>"
+DiaCareConnect.СерверDiaCare .[#707070,thickness=2].> OverpassAPI : "<color:#707070>Запитує аптеки в радіусі від пацієнта\n<color:#707070><size:8>[HTTPS (Overpass QL)]</size>"
+DiaCareConnect.СерверDiaCare .[dotted,#707070,thickness=2].> DiaCareConnect.Чергаповторногонадсилання : "<color:#707070>Ставить недоставлене сповіщення в чергу\n<color:#707070><size:8>[AMQP]</size>"
+DiaCareConnect.Обробникповторногонадсилання .[dotted,#707070,thickness=2].> DiaCareConnect.Чергаповторногонадсилання : "<color:#707070>Отримує сповіщення для повторної спроби\n<color:#707070><size:8>[AMQP]</size>"
+DiaCareConnect.Обробникповторногонадсилання .[#707070,thickness=2].> Сервіссповіщень : "<color:#707070>Повторно передає alert для доставки\n<color:#707070><size:8>[SMTP / HTTPS]</size>"
+DiaCareConnect.Обробникповторногонадсилання .[#707070,thickness=2].> DiaCareConnect.Базаданихdiacare_connect : "<color:#707070>Оновлює статус доставки\n<color:#707070><size:8>[SQL/TCP (TLS)]</size>"
+@enduml
